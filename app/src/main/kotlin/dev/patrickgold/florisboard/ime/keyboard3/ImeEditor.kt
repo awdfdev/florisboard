@@ -126,6 +126,16 @@ open class ImeEditor(
         return ic.performContextMenuAction(android.R.id.paste)
     }
 
+    fun commitFormattedText(text: CharSequence): Boolean {
+        val ic = ic.get() ?: return false
+        var isCommitted = false
+        ic.batchEdit {
+            ic.finishComposingText()
+            isCommitted = ic.commitText(text, 1)
+        }
+        return isCommitted
+    }
+
     fun performClipboardPasteMedia(item: ClipboardItem): Boolean {
         val ic = ic.get() ?: return false
         val uri = item.uri ?: return false

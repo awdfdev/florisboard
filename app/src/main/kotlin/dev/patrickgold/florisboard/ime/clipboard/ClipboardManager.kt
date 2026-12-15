@@ -18,6 +18,8 @@ package dev.patrickgold.florisboard.ime.clipboard
 
 import android.content.ClipData
 import android.content.Context
+import android.text.Spanned
+import androidx.core.text.parseAsHtml
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.appContext
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardHistoryDao
@@ -396,6 +398,26 @@ class ClipboardManager(
                 compareMimeTypes(clipType, editorType)
             }
         })
+    }
+
+    /**
+     * Returns the text of [item] with its formatting, or null if it should be pasted as plain text.
+     *
+     * Only the clip currently on the system clipboard has formatting, as clipboard items are stored as plain text.
+     */
+    fun getFormattedText(item: ClipboardItem): CharSequence? {
+        if (item.type != ItemType.TEXT || item.isSensitive) return null
+        val editorInfo = appContext.imeController.snapshotState().editor.info
+        if (!editorInfo.isRichInputEditor) return null
+        val systemClip = systemClipboardManager.primaryClip
+        if (systemClip == null || !item.isEqualTo(systemClip)) return null
+        val copiedItem = systemClip.getItemAt(0)
+        // Check the HTML first, as the text loses any app-specific formatting (e.g. Telegram's) when it is copied
+        val htmlText = copiedItem.htmlText
+        if (htmlText != null) return htmlText.parseAsHtml()
+        val text = copiedItem.text
+        if (text is Spanned) return text
+        return null
     }
 
     /**

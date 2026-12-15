@@ -543,8 +543,11 @@ class ImeController(
         fun emitClipboardItem(item: ClipboardItem?): Boolean {
             return item != null && when (item.type) {
                 ItemType.TEXT -> {
+                    val formattedText = clipboardManager.getFormattedText(item)
                     val text = item.text?.asK3String()
-                    if (text != null) {
+                    if (formattedText != null) {
+                        state.editor.commitFormattedText(formattedText)
+                    } else if (text != null) {
                         emitText(text)
                         true
                     } else {
